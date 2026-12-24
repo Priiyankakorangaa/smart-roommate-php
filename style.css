@@ -60,3 +60,7 @@ details.more summary{cursor:pointer;color:var(--muted);font-size:.9rem}
 details.more form{margin-top:8px}
 details.more select{margin-bottom:8px}
 button.danger{background:transparent;border:1px solid var(--bad);color:var(--bad)}
+.summary{font-size:1.2rem;font-weight:700;margin:0 0 10px}
+.tag.pay{background:#d5eee3;color:var(--good)}
+.tag.bill{background:#fbeccb}
+.sub{display:block;font-size:.85rem;color:var(--muted)}
