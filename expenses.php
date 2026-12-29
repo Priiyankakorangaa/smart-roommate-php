@@ -32,8 +32,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $amount = (float)($_POST['amount'] ?? 0);
         $paidBy = (int)($_POST['paid_by'] ?? 0);
         if ($what !== '' && $amount > 0 && in_array($paidBy, $mateIds)) {
-            $pdo->prepare('INSERT INTO expenses (household_id, what, amount, paid_by) VALUES (?, ?, ?, ?)')
-                ->execute([$homeId, $what, $amount, $paidBy]);
+            // added_by remembers who typed the bill in (it can be different from who paid)
+            $pdo->prepare('INSERT INTO expenses (household_id, what, amount, paid_by, added_by) VALUES (?, ?, ?, ?, ?)')
+                ->execute([$homeId, $what, $amount, $paidBy, $meId]);
         }
     }
 
@@ -48,13 +49,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ->execute([$homeId, $from, $to, $amount]);
         }
     }
+    if ($action === 'delete') {
+        $billId = (int)($_POST['bill_id'] ?? 0);
+        // Only the person who added the bill, or the person who paid it, can delete it
+        $pdo->prepare('DELETE FROM expenses WHERE id = ? AND household_id = ? AND (added_by = ? OR paid_by = ?)')
+            ->execute([$billId, $homeId, $meId, $meId]);
+    }
     header('Location: expenses.php');   // reload so refreshing doesn't re-submit
     exit;
 }
 
 // All bills and payments for my home (we KEEP them forever, so there is always a history)
-$ex = $pdo->prepare('SELECT e.id, e.what, e.amount, e.paid_by, e.created_at, u.name AS payer
-                     FROM expenses e JOIN users u ON u.id = e.paid_by WHERE e.household_id = ?');
+$ex = $pdo->prepare('SELECT e.id, e.what, e.amount, e.paid_by, e.added_by, e.created_at, u.name AS payer, ad.name AS adder
+                     FROM expenses e JOIN users u ON u.id = e.paid_by
+                     LEFT JOIN users ad ON ad.id = e.added_by WHERE e.household_id = ?');
 $ex->execute([$homeId]);
 $expenses = $ex->fetchAll(PDO::FETCH_ASSOC);
 
@@ -178,8 +186,18 @@ require 'header.php';
     <?php if ($item['kind'] === 'bill'): ?>
     <li>
       <span><span class="tag bill">Bill</span> <strong><?= e($r['what']) ?></strong>
-        <span class="sub"><?= e(who($r['paid_by'], $r['payer'], $meId)) ?> paid · <?= rs($r['amount'] / $count) ?> each · <?= e(date('d M Y', strtotime($r['created_at']))) ?></span></span>
-      <strong><?= rs($r['amount']) ?></strong>
+        <span class="sub"><?= e(who($r['paid_by'], $r['payer'], $meId)) ?> paid · <?= rs($r['amount'] / $count) ?> each · <?= e(date('d M Y', strtotime($r['created_at']))) ?><?php if ($r['adder']): ?> · added by <?= e(who($r['added_by'], $r['adder'], $meId)) ?><?php endif; ?></span></span>
+      <span class="btns" style="align-items:center">
+        <strong><?= rs($r['amount']) ?></strong>
+        <?php if ($r['added_by'] == $meId || $r['paid_by'] == $meId): ?>
+        <form method="post" onsubmit="return confirm('Delete this bill? Everyone’s balances will change.')">
+          <?= csrf_field() ?>
+          <input type="hidden" name="action" value="delete">
+          <input type="hidden" name="bill_id" value="<?= (int)$r['id'] ?>">
+          <button class="small danger">Delete</button>
+        </form>
+        <?php endif; ?>
+      </span>
     </li>
     <?php else: ?>
     <li>
