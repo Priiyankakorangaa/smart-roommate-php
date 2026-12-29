@@ -43,9 +43,11 @@ CREATE TABLE expenses (
   what VARCHAR(150) NOT NULL,
   amount DECIMAL(10,2) NOT NULL,
   paid_by INT NOT NULL,
+  added_by INT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (household_id) REFERENCES households(id) ON DELETE CASCADE,
-  FOREIGN KEY (paid_by) REFERENCES users(id)
+  FOREIGN KEY (paid_by) REFERENCES users(id),
+  FOREIGN KEY (added_by) REFERENCES users(id) ON DELETE SET NULL
 );
 
 CREATE TABLE messages (
