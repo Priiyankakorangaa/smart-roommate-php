@@ -24,8 +24,11 @@ nav{display:flex;gap:4px;overflow-x:auto}
 nav a{padding:10px 16px;color:#cfe5e3;text-decoration:none;font-weight:600;border-radius:10px 10px 0 0;white-space:nowrap}
 nav a:hover{color:#fff}
 nav a.on{background:var(--chalk);color:var(--ink)}
+header.site nav a{color:#cfe5e3}
+header.site nav a:hover{color:#fff}
+header.site nav a.on{background:var(--chalk);color:var(--ink)}
 .badge{background:var(--gold);color:var(--ink);border-radius:99px;padding:0 8px;font-size:.8rem;margin-left:6px}
-main{padding-top:26px;padding-bottom:56px}
+main.wrap{padding-top:28px;padding-bottom:56px}
 
 /* Login and sign-up */
 body.center{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
@@ -58,7 +61,7 @@ button.danger:hover{background:#fbe9e6}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
 .top h3{margin:0}
 .score{--p:0;width:62px;height:62px;border-radius:50%;flex:none;display:grid;place-items:center;position:relative;font:800 1rem 'Bricolage Grotesque',system-ui,sans-serif;background:conic-gradient(var(--teal) calc(var(--p) * 1%),var(--mint) 0)}
-.score::before{content:"";position:absolute;inset:6px;border-radius:50%;background:#fff}
+.score::before{content:"";position:absolute;inset:6px;border-radius:50%;background:#fff;z-index:-1}
 .score{isolation:isolate}
 .score{color:var(--ink)}
 .bar{display:grid;grid-template-columns:84px 1fr;align-items:center;gap:8px;font-size:.85rem;color:var(--muted);margin-bottom:6px}
