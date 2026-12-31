@@ -157,7 +157,7 @@ require 'header.php';
         <h3><?= e($c['name']) ?></h3>
         <span class="note">Budget up to ₹<?= e($c['budget']) ?></span>
       </div>
-      <div class="score"><?= $c['score'] ?>%</div>
+      <div class="score" style="--p:<?= (int)$c['score'] ?>"><?= (int)$c['score'] ?>%</div>
     </div>
     <?php foreach ($c['parts'] as $label => $value): ?>
       <div class="bar"><?= $label ?><i><b style="width:<?= round($value * 100) ?>%"></b></i></div>
