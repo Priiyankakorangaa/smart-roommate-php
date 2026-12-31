@@ -1,5 +1,6 @@
 <?php
 require 'db.php';
+if (!empty($_SESSION['user_id'])) { header('Location: dashboard.php'); exit; }
 $error = '';
 
 // This block only runs when the form is submitted
@@ -27,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             // Log them in straight away, then go to the home page
             $_SESSION['user_id'] = $pdo->lastInsertId();
-            header('Location: index.php');
+            header('Location: dashboard.php');
             exit;
         }
     }
@@ -39,10 +40,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Create account · Smart Roommate</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="center">
   <div class="box">
+    <a class="brand" href="index.php">Smart Roommate</a>
     <h1>Create your account</h1>
     <?php if ($error): ?><p class="err"><?= e($error) ?></p><?php endif; ?>
     <form method="post">
