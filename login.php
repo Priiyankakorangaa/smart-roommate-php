@@ -1,5 +1,6 @@
 <?php
 require 'db.php';
+if (!empty($_SESSION['user_id'])) { header('Location: dashboard.php'); exit; }
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -16,7 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($user && password_verify($pass, $user['password_hash'])) {
         session_regenerate_id(true);
         $_SESSION['user_id'] = $user['id'];
-        header('Location: index.php');
+        header('Location: dashboard.php');
         exit;
     }
     $error = 'Wrong email or password.';
@@ -28,10 +29,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Log in · Smart Roommate</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="center">
   <div class="box">
+    <a class="brand" href="index.php">Smart Roommate</a>
     <h1>Welcome back</h1>
     <?php if ($error): ?><p class="err"><?= e($error) ?></p><?php endif; ?>
     <form method="post">
